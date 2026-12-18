@@ -17,10 +17,10 @@ namespace CategorySorter
         /// <summary>Ein moegliches Ziel mit seiner Kategorie (null = Sammelkiste).</summary>
         private sealed class TargetBox
         {
-            public readonly ITileEntityLootable Lootable;
+            public readonly TEFeatureStorage Lootable;
             public readonly string Category; // bereits klammernfrei
 
-            public TargetBox(ITileEntityLootable lootable, string category)
+            public TargetBox(TEFeatureStorage lootable, string category)
             {
                 Lootable = lootable;
                 Category = category;
@@ -40,7 +40,7 @@ namespace CategorySorter
             var sourceName = signable != null && signable.signText != null ? signable.signText.Text : null;
             if (!TagUtil.TagEquals(sourceName, Config.SortTag)) return;
 
-            var stacksBefore = storage.items.Count(i => !i.IsEmpty());
+            var stacksBefore = storage.ItemGrid.items.Count(i => !i.IsEmpty());
             if (stacksBefore == 0) return;
 
             // Ziel-Kisten finden und nach Kategorie / Sammelkiste aufteilen (Distanzreihenfolge bleibt erhalten).
@@ -49,7 +49,8 @@ namespace CategorySorter
 
             foreach (var te in TargetScanner.GetPossibleTargets(blockPos))
             {
-                if (!te.TryGetSelfOrFeature<ITileEntityLootable>(out var lootable)) continue;
+                var lootable = (te as TileEntityComposite)?.GetFeature<TEFeatureStorage>();
+                if (lootable == null) continue;
                 if (lootable.IsUserAccessing()) continue;
 
                 var tname = (te as TileEntityComposite)?.GetFeature<TEFeatureSignable>()?.signText?.Text;
@@ -62,14 +63,14 @@ namespace CategorySorter
                     categoryTargets.Add(new TargetBox(lootable, TagUtil.Strip(tname)));
             }
 
-            var accessed = new HashSet<ITileEntityLootable>(); // wir haben SetUserAccessing(true) gesetzt
-            var modified = new HashSet<ITileEntityLootable>(); // wirklich veraendert
+            var accessed = new HashSet<TEFeatureStorage>(); // wir haben SetUserAccessing(true) gesetzt
+            var modified = new HashSet<TEFeatureStorage>(); // wirklich veraendert
 
             try
             {
-                for (var i = 0; i < storage.items.Length; i++)
+                for (var i = 0; i < storage.ItemGrid.items.Length; i++)
                 {
-                    var stack = storage.items[i];
+                    var stack = storage.ItemGrid.items[i];
                     if (stack.IsEmpty()) continue;
 
                     var groups = GetGroups(stack);
@@ -115,7 +116,7 @@ namespace CategorySorter
 
             if (modified.Count > 0) storage.SetModified();
 
-            SendFeedback(player, stacksBefore, storage.items.Count(i => !i.IsEmpty()));
+            SendFeedback(player, stacksBefore, storage.ItemGrid.items.Count(i => !i.IsEmpty()));
         }
 
         private static string[] GetGroups(ItemStack stack)
@@ -126,8 +127,8 @@ namespace CategorySorter
         }
 
         private static bool MoveInto(
-            ITileEntityLootable lootable, ItemStack stack,
-            HashSet<ITileEntityLootable> accessed, HashSet<ITileEntityLootable> modified)
+            TEFeatureStorage lootable, ItemStack stack,
+            HashSet<TEFeatureStorage> accessed, HashSet<TEFeatureStorage> modified)
         {
             if (accessed.Add(lootable))
                 lootable.SetUserAccessing(true); // beim ersten Zugriff sperren

@@ -60,8 +60,9 @@ namespace CategorySorter
             }
 
             // nicht in unberuehrte Loot-Container schieben (z. B. noch nicht gepluenderte Welt-Container)
-            if (entry.Value is TileEntityLootContainer lc && !lc.bTouched) return false;
-            if (entry.Value is TileEntitySecureLootContainer slc && !slc.bTouched) return false;
+            // V3.5: Speicher steckt im TEFeatureStorage; ohne Storage kein Ziel.
+            var targetStorage = (entry.Value as TileEntityComposite)?.GetFeature<TEFeatureStorage>();
+            if (targetStorage == null) return false;
 
             // zu weit entfernt
             if (distance > 0)
@@ -71,8 +72,7 @@ namespace CategorySorter
             }
 
             // gerade von einem Spieler geoeffnet
-            var anotherLockerId = GameManager.Instance.GetEntityIDForLockedTileEntity(entry.Value);
-            if (anotherLockerId != -1) return false;
+            if (targetStorage.IsUserAccessing()) return false;
 
             return true;
         }

@@ -3,14 +3,14 @@
 # herunter. Dessen Managed-Ordner liefert die Build-DLLs (Assembly-CSharp, Unity, ...).
 # Wird in CI verwendet; Ergebnis wird gecacht.
 #
-# Die Version wird bewusst auf den Steam-Branch "v2.6" gepinnt (der Default-Branch
-# "public" ist seit V3.0 nicht mehr V2.6). Über BETA_BRANCH überschreibbar.
+# Gebaut wird gegen den Steam-Branch "public" (aktuell V3.5). Über BETA_BRANCH überschreibbar,
+# z. B. BETA_BRANCH=v2.6 für einen Build gegen die alte Version.
 #
 # Verwendung: scripts/install-7dtd-server.sh <SERVER_ROOT>
 set -euo pipefail
 
 SERVER_ROOT="${1:?SERVER_ROOT (Zielpfad) fehlt}"
-BETA_BRANCH="${BETA_BRANCH:-v2.6}"
+BETA_BRANCH="${BETA_BRANCH:-public}"
 
 mkdir -p "$HOME/steamcmd"
 cd "$HOME/steamcmd"

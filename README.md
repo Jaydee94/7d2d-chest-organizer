@@ -1,4 +1,4 @@
-# CategorySorter — automatic chest sorting for 7 Days to Die (V2.6)
+# CategorySorter — automatic chest sorting for 7 Days to Die (V3.5)
 
 A server-side mod that automatically moves items from a central **sorting chest** into nearby
 **category chests** when the sorting chest is closed. Each category chest is assigned to an item
